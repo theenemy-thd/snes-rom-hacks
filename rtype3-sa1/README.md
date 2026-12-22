@@ -1,6 +1,6 @@
 # R-Type III (USA) SA-1 TREX
 
-Apply `R-Type III (USA) SA-1 TREX.ips` to **R-Type III: The Third Lightning (USA)**, CRC32 `642B656B` (2 MiB, no header). The patch grows the ROM to 4 MiB. Patched ROM CRC32: `24DD5C2F`.
+Apply `R-Type III (USA) SA-1 TREX.ips` to **R-Type III: The Third Lightning (USA)**, CRC32 `642B656B` (2 MiB, no header). The patch grows the ROM to 4 MiB. Patched ROM CRC32: `90D28BF2`.
 
 ## At a glance
 
@@ -71,6 +71,9 @@ Each frame the SNES NMI asks the SA-1 to run the game logic and the sprite build
 - **Top of screen:** the NMI turns the display on from a line 6 IRQ, which waits for the vblank DMA part to finish. The extra DMA fix-up made it late (a flickering band at the top). The fix-up now skips fixed ROM/WRAM sources, checks banks inline, and the NMI's `CLI` was moved up.
 - **Charged shot:** a scanline wait before an optional DMA lost whole frames (a black flash) when the NMI ran late. The NMI keeps forced blank until the line 6 IRQ, so the wait could be removed.
 - **HUD split:** the raster IRQs at lines 207 and 215 use delay loops to land their writes in h-blank. The SA-1 build's IRQ entry costs about 140 master cycles more, so the loops were shortened from 5 to 3 passes. The writes now land within 1-2 pixels of the original's.
+- **Top line:** the line 6 raster IRQ, which turns the screen layers on, has the same kind of delay loop. It is shortened by 2 passes too, so the layers come on at the same point as in the original (v13; before that, accurate emulators such as Mesen 2 could show a flickering top line).
+- **Stage restarts:** the game's stage (re)start loaders run in the game logic, so they run on the SA-1. Their screen-off and NMI-off writes and some of their graphics uploads are now handed to the SNES CPU, as the original does them (v14; before that, a restart after a death at a later checkpoint could show garbled graphics, seen in stage 2).
+- **High score table after a continue:** the table puts the game's graphics back exactly as they were when it closes (v15; before that, everything came back one word out, so READY showed one pixel low after a game over, a continue and a new top 10 score).
 - **Ending and second loop:** the logic waits for the SNES main loop in 8 places, which could deadlock under SA-1. The SA-1 now hands that wait back to the SNES.
 - **OPTION screen:** one instruction in the OPTION screen's code runs at two different widths. The converted copy used only one of them, which left the screen black. It now works for both.
 - **Game over sound command:** a sound command the logic sends at game over was lost on the SA-1. The SNES now sends it.
@@ -95,5 +98,7 @@ The trainer menu appears at power on. Up/Down picks an option, Left/Right/A/B ch
 | INFINITE LIVES | Lives never go down. |
 | INVULNERABLE | The ship can't be hit. |
 | START STAGE | Start on stage 1-6. |
+
+The menu's bottom lines take turns between the credits and the button help, fading in and out every 4 seconds.
 
 Only player 1's score goes into the table in 2-player mode.
