@@ -1,6 +1,6 @@
 # Pocky & Rocky (USA) TREX
 
-Apply `Pocky & Rocky (USA) TREX.ips` to **Pocky & Rocky (USA)**, CRC32 `2B0E7EA3` (1 MiB, no header). The patch grows the ROM to 2 MiB. Patched ROM CRC32: `F807C5AC`.
+Apply `Pocky & Rocky (USA) TREX.ips` to **Pocky & Rocky (USA)**, CRC32 `2B0E7EA3` (1 MiB, no header). The patch grows the ROM to 2 MiB. Patched ROM CRC32: `67BF747A`.
 
 ## At a glance
 
@@ -20,6 +20,7 @@ The original has no score table at all. This patch adds a **top 10 table with in
 - The game's own font, taken from its Options screen, with missing letters drawn in the same banded style.
 - A dusk sky gradient with falling cherry blossom petals.
 - Initials entry at game over for both players, each on their own joypad; the table also shows when the title is left idle, with the title music still playing.
+- The game's graphics under the table are put back exactly when it closes (fixed 2026-12-11: before that, the sprite graphics came back one pixel row out).
 
 ## FastROM and missed frames
 
