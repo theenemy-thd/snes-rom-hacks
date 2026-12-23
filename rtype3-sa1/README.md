@@ -1,6 +1,6 @@
 # R-Type III (USA) SA-1 TREX
 
-Apply `R-Type III (USA) SA-1 TREX.ips` to **R-Type III: The Third Lightning (USA)**, CRC32 `642B656B` (2 MiB, no header). The patch grows the ROM to 4 MiB. Patched ROM CRC32: `90D28BF2`.
+Apply `R-Type III (USA) SA-1 TREX.ips` to **R-Type III: The Third Lightning (USA)**, CRC32 `642B656B` (2 MiB, no header). The patch grows the ROM to 4 MiB. Patched ROM CRC32: `A9DF3679` (v4).
 
 ## At a glance
 
@@ -60,7 +60,7 @@ A relocation script turns the trace into byte patches, each checked against the 
 
 ### 4. Cart and header
 
-The ROM grows from 2 MiB to 4 MiB with an SA-1 header (map mode `$23`, cart type `$35`: ROM + SA-1 + battery RAM, 256 KiB BW-RAM). The SA-1 memory controller maps the original ROM to the same addresses as before and puts the new code banks at `$C0+`. A small boot routine starts the SA-1 at reset.
+The ROM grows from 2 MiB to 4 MiB with an SA-1 header (map mode `$23`, cart type `$35`: ROM + SA-1 + battery RAM, 128 KiB BW-RAM). The SA-1 memory controller maps the original ROM to the same addresses as before and puts the new code banks at `$C0+`. A small boot routine starts the SA-1 at reset.
 
 ### 5. Handing the game logic to the SA-1
 
@@ -79,15 +79,18 @@ Each frame the SNES NMI asks the SA-1 to run the game logic and the sprite build
 - **Game over sound command:** a sound command the logic sends at game over was lost on the SA-1. The SNES now sends it.
 - **Stage start sprites:** at a stage start the converted game could send the sprite table to the PPU right after a frame that stayed blank, when the PPU skips its usual address reset, so garbled sprites flashed behind the ship for one frame. The address is now set before each upload.
 - **Continue screen:** the continue screen's set-up relied on the screen being blanked when it loads its graphics. The SA-1 version could get there a few lines early, with the display still on, so the graphics were lost and the screen came up garbled. It now blanks the screen right after turning interrupts off, so nothing can switch the display back on in between.
+- **Save size (v4):** the save is now 128 KiB instead of 256 KiB. The game's work RAM fills BW-RAM `$40-$41`, so everything else the patch kept in BW-RAM moved out: the high score screen's graphics backup and work bytes went to SNES WRAM (unused by the converted game), the trainer flags to the SA-1's I-RAM, and the saved table into an 88-byte spot of work RAM that the game never touches. Both power-on clears skip that spot, so the table never leaves the save.
 - **Attract demos:** the demo stage set-ups start VRAM DMAs straight from the logic; those four DMA blocks are run on the SNES.
 
 ### 7. Testing
 
-The conversion was checked against the original in snes9x and an accuracy-focused bsnes built from source: the title, all 6 stages, both loops, the ending, the three attract demos, the OPTION screen, game over and continue, and every trainer option. The top 10 table and trainer were added on top of the finished conversion. It has also been played on MiSTer.
+The conversion was checked against the original in snes9x and an accuracy-focused bsnes built from source: the title, all 6 stages, both loops, the ending, the three attract demos, the OPTION screen, game over and continue, and every trainer option. The top 10 table and trainer were added on top of the finished conversion. It has also been played on MiSTer. The 128 KiB save build (v4) was played frame by frame against v3 in Mesen 2 with the same inputs (all 6 stages, the ending, the second loop, deaths, continues, the table, the attract table and the trainer options): the game's RAM, the picture and the palettes matched on every frame checked. The table was also checked across power cycles, resets and 19 game overs.
 
 ### MiSTer note
 
-The save is 256 KiB, because the game's work RAM now lives in the battery-backed BW-RAM and changes every frame. That can't be made smaller without dropping the saved table, and it means the MiSTer SNES core writes the whole 256 KiB save every time the OSD is opened, which takes a moment. To avoid that, turn the core's OSD autosave off and use "Save Backup RAM" after a new high score.
+The save is 128 KiB (256 KiB before v4). The game's work RAM lives in the battery-backed BW-RAM and changes every frame, so the MiSTer SNES core still writes the whole save every time the OSD is opened, but it now takes half as long. 128 KiB is the smallest possible: the game's work RAM alone is 128 KiB. To skip the save entirely, turn the core's OSD autosave off and use "Save Backup RAM" after a new high score.
+
+**Updating from v3 or older:** the save layout changed, so an old save's table doesn't carry over. The game starts with the default table.
 
 ## Trainer options
 
